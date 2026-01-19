@@ -1,0 +1,15 @@
+plausible.kevinschweikert.de {
+    encode zstd gzip
+    @badpaths {                        
+        path /wp-admin* /wp-login* /wp-content* /wp-includes* /xmlrpc.php /.env /.git/* /phpmyadmin* /pma* /admin* /config* /setup*
+    }
+    respond @badpaths 403
+
+    reverse_proxy plausible:8000
+}
+  
+kevinschweikert.de {
+  encode zstd gzip
+  root * /static/blog
+  file_server
+}

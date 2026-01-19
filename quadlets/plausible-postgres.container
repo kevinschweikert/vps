@@ -1,0 +1,19 @@
+[Unit]
+Description=Plausible PostgreSQL
+
+[Container]
+Image=docker.io/postgres:16-alpine
+ContainerName=plausible-postgres
+Environment=POSTGRES_DB=plausible
+Environment=POSTGRES_USER=plausible
+Environment=PGDATA=/var/lib/postgresql/data/pgdata
+EnvironmentFile=/opt/plausible/secrets.env
+Volume=/opt/plausible/pgdata:/var/lib/postgresql/data:Z
+AutoUpdate=registry
+Network=plausible.network
+
+[Install]
+WantedBy=multi-user.target
+
+[Service]
+Restart=always

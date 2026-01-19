@@ -1,0 +1,137 @@
+- name: plausible
+  hosts: margherita
+  become: true
+  tasks:
+    - name: optimize ssd
+      ansible.builtin.systemd_service:
+        state: started
+        enabled: true
+        name: fstrim.timer
+
+    - name: install firewalld
+      ansible.builtin.dnf:
+        name:
+          - firewalld
+        state: latest        
+
+    - name: automatic updates package
+      ansible.builtin.dnf:
+        name:
+          - dnf-automatic
+          - dnf-plugins-core
+        state: latest
+
+    - name: automatic update config
+      ansible.builtin.copy:
+        dest: /etc/dnf/automatic.conf
+        content: |
+          [commands]
+          upgrade_type = security
+          apply_updates = yes
+          random_sleep = 0
+
+    - name: enable automatic updates
+      ansible.builtin.systemd_service:
+        state: started
+        enabled: true
+        name: dnf-automatic.timer
+    
+    - name: setup firewall
+      ansible.posix.firewalld:
+        service: "{{ item }}"
+        state: enabled
+        permanent: true
+        immediate: true
+        offline: true    
+      loop:
+        - ssh
+        - http
+        - https
+
+    - name: ensure dir
+      ansible.builtin.file:
+        state: directory
+        path: /opt/{{ item }}
+      loop:
+        - caddy
+        - plausible
+
+    - name: copy caddyfile
+      ansible.builtin.copy:
+        src: Caddyfile
+        dest: /opt/caddy/Caddyfile
+
+    - name: ensure static dir for caddy
+      ansible.builtin.file:
+        state: directory
+        path: /var/caddy/static
+        group: kevin
+        mode: "2775"
+
+    - name: fix SELinux labels
+      ansible.builtin.command: restorecon -RF /opt/caddy
+
+    - name: ensure podman
+      ansible.builtin.dnf:
+        name: podman
+        state: latest
+
+    - name: enable automatic podman container updates
+      ansible.builtin.systemd_service:
+        name: podman-auto-update.timer
+        state: started
+        enabled: true
+
+    - name: upload quadlet files
+      ansible.builtin.copy:
+        src: "quadlets/{{ item }}"
+        dest: /etc/containers/systemd/{{ item }}
+      loop:
+        - caddy.container
+        - caddy-config.volume
+        - caddy-data.volume
+        - proxy.network
+        - plausible.container
+        - plausible-postgres.container
+        - plausible-clickhouse.container
+        - plausible.network
+
+    - name: enable and start quadlets
+      ansible.builtin.systemd_service:
+        state: restarted
+        enabled: true
+        name: "{{ item }}"
+        daemon-reload: true
+      loop:
+        - caddy.service
+        - plausible.service
+
+    - name: ensure fail2ban
+      ansible.builtin.dnf:
+        name:
+          - epel-release
+          - fail2ban
+        state: latest
+
+    - name: fail2ban sshd
+      ansible.builtin.copy:
+        dest: /etc/dnf/automatic.conf
+        content: |
+          [sshd]
+          enabled = true
+          backend = systemd
+          maxretry = 5
+          findtime = 10m
+          bantime = 1d
+
+    - name: enable fail2ban
+      ansible.builtin.systemd_service:
+        state: restarted
+        enabled: true
+        name: fail2ban
+      
+    - name: ensure restic
+      ansible.builtin.dnf:
+        name: restic
+        state: latest
+

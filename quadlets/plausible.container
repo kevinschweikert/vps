@@ -1,0 +1,22 @@
+[Unit]
+Description=Plausible Community Edition
+Wants=plausible-postgres.container plausible-clickhouse.container
+After=plausible-postgres.container plausible-clickhouse.container
+
+[Container]
+Image=ghcr.io/plausible/community-edition:latest
+ContainerName=plausible
+EnvironmentFile=/opt/plausible/secrets.env
+Environment=TMPDIR=/var/lib/plausible/tmp
+Volume=/opt/plausible/plausible-data:/var/lib/plausible:Z
+Ulimit=nofile=65535:65535
+Exec=sh -c "/entrypoint.sh db createdb && /entrypoint.sh db migrate && /entrypoint.sh run"
+AutoUpdate=registry
+Network=plausible.network
+Network=proxy.network
+
+[Install]
+WantedBy=multi-user.target
+
+[Service]
+Restart=always

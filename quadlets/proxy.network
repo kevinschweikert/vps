@@ -1,0 +1,5 @@
+[Unit]
+Description=Caddy Proxy Network
+
+[Network]
+Driver=bridge

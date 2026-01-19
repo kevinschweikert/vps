@@ -1,0 +1,4 @@
+all:
+  hosts:
+    margherita:
+      ansible_host: margherita

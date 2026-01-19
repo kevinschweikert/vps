@@ -1,0 +1,6 @@
+[Unit]
+Description=Plausible Network
+
+[Network]
+Driver=bridge
+Label=app=plausible

@@ -1,0 +1,21 @@
+[Unit]
+Description=Plausible ClickHouse
+
+[Container]
+Image=docker.io/clickhouse/clickhouse-server:24.12-alpine
+ContainerName=plausible-clickhouse
+Environment=CLICKHOUSE_SKIP_USER_SETUP=1
+Ulimit=nofile=262144:262144
+Volume=/opt/plausible/chdata:/var/lib/clickhouse:Z
+Volume=/opt/plausible/chlogs:/var/log/clickhouse-server:Z
+Volume=/opt/plausible/clickhouse/logs.xml:/etc/clickhouse-server/config.d/logs.xml:ro,Z
+Volume=/opt/plausible/clickhouse/ipv4-only.xml:/etc/clickhouse-server/config.d/ipv4-only.xml:ro,Z
+Volume=/opt/plausible/clickhouse/low-resources.xml:/etc/clickhouse-server/config.d/low-resources.xml:ro,Z
+AutoUpdate=registry
+Network=plausible.network
+
+[Install]
+WantedBy=multi-user.target
+
+[Service]
+Restart=always
