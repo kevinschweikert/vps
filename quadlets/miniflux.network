@@ -1,0 +1,6 @@
+[Unit]
+Description=Miniflux Network
+
+[Network]
+Driver=bridge
+Label=app=miniflux

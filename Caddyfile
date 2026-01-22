@@ -1,15 +1,51 @@
-plausible.kevinschweikert.de {
-    encode zstd gzip
-    @badpaths {                        
-        path /wp-admin* /wp-login* /wp-content* /wp-includes* /xmlrpc.php /.env /.git/* /phpmyadmin* /pma* /admin* /config* /setup*
-    }
-    respond @badpaths 403
-
-    reverse_proxy plausible:8000
+(badpaths) {
+	@badpaths path /wp-admin* /wp-login* /wp-content* /wp-includes* /xmlrpc.php /.env /.git/* /phpmyadmin* /pma* /admin* /config* /setup*
+	respond @badpaths 403
 }
-  
+
+(cache) {
+	@static path *.ico *.js *.gif *.webp *.avif *.jpg *.jpeg *.png *.svg *.woff *.woff2
+	header @static Cache-Control "public, max-age=600"
+}
+
+plausible.kevinschweikert.de {
+	encode zstd gzip
+	reverse_proxy plausible:8000
+
+	import badpaths
+}
+
+miniflux.kevinschweikert.de {
+	encode zstd gzip
+	reverse_proxy miniflux:8080
+
+	import badpaths
+}
+
 kevinschweikert.de {
-  encode zstd gzip
-  root * /static/blog
-  file_server
+	encode zstd gzip
+	root * /static/blog
+
+	import cache
+	import badpaths
+
+	# /index.html -> /
+	@rootIndex path /index.html
+	redir @rootIndex / 308
+
+	# /any/path/index.html -> /any/path/
+	@anyIndex path_regexp anyIndex ^(.*/)?index\.html$
+	redir @anyIndex {re.anyIndex.1} 308
+
+	# /:slug.html -> /:slug/
+	# (top-level only; does NOT match /posts/foo.html)
+	@topHtml path_regexp topHtml ^/([^/]+)\.html$
+	redir @topHtml /{re.topHtml.1}/ 308
+
+	# /posts/:slug.html -> /posts/:slug/
+	@postHtml path_regexp postHtml ^/posts/([^/]+)\.html$
+	redir @postHtml /posts/{re.postHtml.1}/ 308
+
+	try_files {path} {path}/ {path}/index.html
+	file_server
 }

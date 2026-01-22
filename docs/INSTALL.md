@@ -453,3 +453,25 @@ Notes:
 
 - Treat the server as disposable.
 - Treat data and configuration as precious and reproducible.
+
+---
+
+caddy f2b
+
+(badpaths) {
+@badpaths {
+path /wp-admin* /wp-login* /wp-content* /wp-includes* /xmlrpc.php /.env /.git* /phpmyadmin* /pma* /admin* /config* /setup*
+}
+
+    log {
+        output file /var/log/caddy/badpaths.log
+        format single_field common_log
+    }
+
+    respond @badpaths 403
+
+}
+
+filter:
+
+failregex = ^<HOST> - .* 403

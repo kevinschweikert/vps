@@ -1,0 +1,18 @@
+[Unit]
+Description=Miniflux PostgreSQL
+
+[Container]
+Image=docker.io/postgres:16-alpine
+ContainerName=miniflux-postgres
+Environment=POSTGRES_DB=miniflux
+Environment=POSTGRES_USER=miniflux
+EnvironmentFile=/opt/miniflux/secrets.env
+Volume=/opt/miniflux/pgdata:/var/lib/postgresql/data:Z
+AutoUpdate=registry
+Network=miniflux.network
+
+[Install]
+WantedBy=multi-user.target
+
+[Service]
+Restart=always

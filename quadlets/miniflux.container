@@ -1,0 +1,20 @@
+[Unit]
+Description=Miniflux RSS Reader
+Wants=miniflux-postgres.container
+After=miniflux-postgres.container
+
+[Container]
+Image=docker.io/miniflux/miniflux:latest
+ContainerName=miniflux
+EnvironmentFile=/opt/miniflux/secrets.env
+Environment=RUN_MIGRATIONS=1
+Environment=CREATE_ADMIN=1
+AutoUpdate=registry
+Network=miniflux.network
+Network=proxy.network
+
+[Install]
+WantedBy=multi-user.target
+
+[Service]
+Restart=always

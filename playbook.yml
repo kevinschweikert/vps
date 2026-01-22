@@ -55,6 +55,8 @@
       loop:
         - caddy
         - plausible
+        - miniflux
+        - miniflux/pgdata
 
     - name: copy caddyfile
       ansible.builtin.copy:
@@ -69,7 +71,7 @@
         mode: "2775"
 
     - name: fix SELinux labels
-      ansible.builtin.command: restorecon -RF /opt/caddy
+      ansible.builtin.command: restorecon -RF /opt
 
     - name: ensure podman
       ansible.builtin.dnf:
@@ -95,6 +97,9 @@
         - plausible-postgres.container
         - plausible-clickhouse.container
         - plausible.network
+        - miniflux.container
+        - miniflux-postgres.container
+        - miniflux.network
 
     - name: enable and start quadlets
       ansible.builtin.systemd_service:
@@ -105,6 +110,7 @@
       loop:
         - caddy.service
         - plausible.service
+        - miniflux.service
 
     - name: ensure fail2ban
       ansible.builtin.dnf:
