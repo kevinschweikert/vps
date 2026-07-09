@@ -9,6 +9,9 @@ ContainerName=miniflux
 EnvironmentFile=/opt/miniflux/secrets.env
 Environment=RUN_MIGRATIONS=1
 Environment=CREATE_ADMIN=1
+Environment=BASE_URL=https://miniflux.kevinschweikert.de
+Environment=FETCH_YOUTUBE_WATCH_TIME=1
+Environment=WEBAUTHN=1
 AutoUpdate=registry
 Network=miniflux.network
 Network=proxy.network
