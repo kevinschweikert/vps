@@ -63,12 +63,23 @@
         src: Caddyfile
         dest: /opt/caddy/Caddyfile
 
-    - name: ensure static dir for caddy
+    - name: ensure caddy dirs writable by deploy user
       ansible.builtin.file:
         state: directory
-        path: /var/caddy/static
+        path: "{{ item }}"
         group: kevin
         mode: "2775"
+      loop:
+        - /opt/caddy/static
+        - /opt/caddy/sites
+
+    - name: allow deploy user to reload caddy
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/caddy-reload
+        mode: "0440"
+        validate: visudo -cf %s
+        content: |
+          kevin ALL=(root) NOPASSWD: /usr/bin/podman exec caddy caddy reload --config /etc/caddy/Caddyfile
 
     - name: fix SELinux labels
       ansible.builtin.command: restorecon -RF /opt

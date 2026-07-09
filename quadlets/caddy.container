@@ -10,6 +10,7 @@ PublishPort=80:80
 PublishPort=443:443
 
 Volume=/opt/caddy/Caddyfile:/etc/caddy/Caddyfile:Z
+Volume=/opt/caddy/sites:/etc/caddy/sites:Z
 Volume=/opt/caddy/static:/static:Z
 Volume=caddy-data.volume:/data
 Volume=caddy-config.volume:/config
