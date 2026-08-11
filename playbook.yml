@@ -29,6 +29,7 @@
           upgrade_type = security
           apply_updates = yes
           random_sleep = 0
+          reboot = when-needed
 
     - name: enable automatic updates
       ansible.builtin.systemd_service:
@@ -96,6 +97,7 @@
         enabled: true
 
     - name: upload quadlet files
+      register: quadlets
       ansible.builtin.copy:
         src: "quadlets/{{ item }}"
         dest: /etc/containers/systemd/{{ item }}
@@ -114,14 +116,16 @@
 
     - name: enable and start quadlets
       ansible.builtin.systemd_service:
-        state: restarted
+        state: "{{ 'restarted' if quadlets.changed else 'started' }}"
         enabled: true
         name: "{{ item }}"
         daemon-reload: true
+      # caddy last: it resolves the app containers by name, and a caddy that
+      # starts before they are recreated 502s on every request afterwards
       loop:
-        - caddy.service
         - plausible.service
         - miniflux.service
+        - caddy.service
 
     - name: ensure fail2ban
       ansible.builtin.dnf:
@@ -132,7 +136,7 @@
 
     - name: fail2ban sshd
       ansible.builtin.copy:
-        dest: /etc/dnf/automatic.conf
+        dest: /etc/fail2ban/jail.d/sshd.local
         content: |
           [sshd]
           enabled = true
